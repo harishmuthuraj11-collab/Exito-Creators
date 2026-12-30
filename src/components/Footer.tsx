@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
 import { BRAND_INFO } from '../data/siteData';
 import { useSiteData } from '../context/siteContext';
@@ -7,6 +8,29 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer() {
   const { services, siteSettings } = useSiteData();
+  const navigate = useNavigate();
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef<number | null>(null);
+
+  const handleLogoTap = () => {
+    tapCountRef.current += 1;
+
+    if (tapTimerRef.current !== null) {
+      window.clearTimeout(tapTimerRef.current);
+    }
+
+    if (tapCountRef.current >= 3) {
+      tapCountRef.current = 0;
+      tapTimerRef.current = null;
+      navigate('/admin');
+      return;
+    }
+
+    tapTimerRef.current = window.setTimeout(() => {
+      tapCountRef.current = 0;
+      tapTimerRef.current = null;
+    }, 1500);
+  };
 
   return (
     <footer className="relative z-10 border-t border-[rgba(150,175,230,.12)] bg-[rgba(4,6,15,.65)] backdrop-blur-md text-[#9aa6c4]">
@@ -14,7 +38,21 @@ export default function Footer() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand Summary */}
           <div className="space-y-4">
-            <BrandLogo variant="footer" />
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={handleLogoTap}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleLogoTap();
+                }
+              }}
+              className="inline-block cursor-pointer select-none focus:outline-none"
+              aria-label="EXITO CREATORS"
+            >
+              <BrandLogo variant="footer" />
+            </div>
             <p className="text-xs leading-relaxed text-[#9aa6c4]">
               {BRAND_INFO.philosophy} Website development, application development, freelancing,
               business software, academic projects, and AI solutions.
@@ -51,18 +89,13 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/services" className="hover:text-[#5df0a8] transition-colors">
+                <Link to="/services" className="hover:text-[#f3f6ff] transition-colors">
                   Services
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="hover:text-[#5df0a8] transition-colors">
+                <Link to="/contact" className="hover:text-[#f3f6ff] transition-colors">
                   Contact Us
-                </Link>
-              </li>
-              <li>
-                <Link to="/admin" className="text-[#6b7796] hover:text-[#5df0a8] transition-colors">
-                  Admin Portal
                 </Link>
               </li>
             </ul>
