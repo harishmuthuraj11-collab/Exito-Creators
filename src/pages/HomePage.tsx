@@ -57,7 +57,7 @@ export default function HomePage() {
           <h1
             data-reveal=""
             style={delayStyle(120)}
-            className="mt-6 text-[clamp(34px,5.2vw,62px)] font-extrabold leading-[1.04] tracking-[-0.03em] text-[#f3f6ff] drop-shadow-[0_2px_50px_rgba(0,0,0,0.55)]"
+            className="font-display mt-6 text-[clamp(40px,6vw,74px)] font-extrabold leading-[1.0] tracking-[-0.03em] text-[#f3f6ff] drop-shadow-[0_2px_50px_rgba(0,0,0,0.55)]"
           >
             {siteSettings.heroHeadline.split('Digital Reality.')[0]}
             <span className="text-mint-gradient">Digital Reality.</span>
@@ -261,15 +261,32 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-5">
+        {/* Onda-style Continuous Marquee Strip + Clean Grid */}
+        <div className="mt-12 overflow-hidden border-y border-[var(--line)] py-4">
+          <div className="onda-marquee-track gap-4">
+            {[...TECHNOLOGIES_LIST, ...TECHNOLOGIES_LIST].map((tech, idx) => (
+              <div
+                key={`${tech.name}-${idx}`}
+                className="glass-surface mx-2 flex min-w-[170px] flex-col items-center justify-center rounded-full px-6 py-3 text-center transition hover:border-[var(--accent)]"
+              >
+                <span className="font-display text-sm font-bold text-[#f3f6ff]">{tech.name}</span>
+                <span className="text-[10px] uppercase tracking-wider text-[#6b7796]">
+                  {tech.category}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-8 grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-5">
           {TECHNOLOGIES_LIST.map((tech, idx) => (
             <div
               key={tech.name}
               data-reveal=""
               style={delayStyle(idx * 40)}
-              className="glass-surface flex flex-col items-center justify-center rounded-[18px] p-4 text-center transition hover:border-[rgba(93,240,168,.35)]"
+              className="glass-surface flex flex-col items-center justify-center rounded-[18px] p-4 text-center transition hover:border-[var(--accent)]"
             >
-              <span className="text-sm font-bold text-[#f3f6ff]">{tech.name}</span>
+              <span className="font-display text-sm font-bold text-[#f3f6ff]">{tech.name}</span>
               <span className="mt-1 text-[11px] text-[#6b7796]">{tech.category}</span>
             </div>
           ))}

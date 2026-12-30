@@ -27,8 +27,8 @@ const CONFIG = {
   oceanFlow: 3,
   oceanFlowSpeed: 0.8,
   oceanFlowScale: 2.1,
-  glowColor: '#3a6cff',
-  glowIntensity: 3.35,
+  glowColor: '#7c3aed',
+  glowIntensity: 3.1,
   planetRadius: 1.95,
   spin: 0.03,
   initRotation: 2.07,
@@ -225,12 +225,12 @@ export default function PlanetCanvas() {
     finalPass.uniforms.bloomTexture.value = bloomComposer.renderTarget1.texture;
     finalPass.uniforms.torusTexture.value = torusComposer.renderTarget1.texture;
 
-    const DARK_BG = hexToVec3(CONFIG.bgColor);
-    const DARK_FLAME_A = hexToVec3(CONFIG.flameColor);
-    const DARK_FLAME_B = hexToVec3(CONFIG.flameColor2);
-    const LIGHT_BG = hexToVec3('#d9e7fa');
-    const LIGHT_FLAME_A = hexToVec3('#93c5fd');
-    const LIGHT_FLAME_B = hexToVec3('#f0f7ff');
+    const DARK_BG = hexToVec3('#05050a');
+    const DARK_FLAME_A = hexToVec3('#7c3aed');
+    const DARK_FLAME_B = hexToVec3('#c4b5fd');
+    const LIGHT_BG = hexToVec3('#f2f1fa');
+    const LIGHT_FLAME_A = hexToVec3('#a78bfa');
+    const LIGHT_FLAME_B = hexToVec3('#ffffff');
 
     let isLightTheme = document.documentElement.getAttribute('data-theme') === 'light';
     const applyThemeToScene = () => {

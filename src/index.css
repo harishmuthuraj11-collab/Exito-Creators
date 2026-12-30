@@ -1,50 +1,55 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #04060f;
-  --bg-2: #060a18;
-  --ink: #f3f6ff;
-  --muted: #9aa6c4;
-  --muted-2: #6b7796;
-  --line: rgba(150, 175, 230, 0.12);
-  --line-strong: rgba(150, 175, 230, 0.22);
-  --accent: #5df0a8;
-  --accent-2: #2fd38a;
-  --accent-ink: #032018;
-  --glass: rgba(12, 18, 38, 0.55);
-  --glass-2: rgba(16, 24, 48, 0.65);
-  --nav-bg: rgba(4, 6, 15, 0.75);
-  --footer-bg: rgba(4, 6, 15, 0.65);
-  --surface-sub: rgba(255, 255, 255, 0.04);
-  --radius: 18px;
-  --radius-lg: 26px;
-  --maxw: 1180px;
-  --shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.75);
-  --font: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* Onda Design Studio — Black, White & Violet Palette (Dark Mode) */
+  --bg: #050507;
+  --bg-2: #0b0b10;
+  --ink: #ffffff;
+  --muted: #b4b4c4;
+  --muted-2: #7b7b8e;
+  --line: rgba(255, 255, 255, 0.11);
+  --line-strong: rgba(139, 92, 246, 0.35);
+  --accent: #8b5cf6;
+  --accent-2: #7c3aed;
+  --accent-soft: #a78bfa;
+  --accent-ink: #ffffff;
+  --glass: rgba(14, 14, 20, 0.68);
+  --glass-2: rgba(20, 20, 28, 0.82);
+  --nav-bg: rgba(5, 5, 7, 0.82);
+  --footer-bg: rgba(5, 5, 7, 0.86);
+  --surface-sub: rgba(255, 255, 255, 0.05);
+  --radius: 20px;
+  --radius-lg: 28px;
+  --maxw: 1200px;
+  --shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.85);
+  --font: 'Onest', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: 'Gabarito', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
 
 html[data-theme="light"] {
-  --bg: #eef3fb;
-  --bg-2: #e4ecf8;
-  --ink: #0b1224;
-  --muted: #3b4764;
-  --muted-2: #5b6785;
-  --line: rgba(15, 23, 42, 0.12);
-  --line-strong: rgba(15, 23, 42, 0.2);
-  --accent: #10b981;
-  --accent-2: #059669;
+  /* Onda Design Studio — Crisp White, Black & Violet Palette (Light Mode) */
+  --bg: #f6f6fa;
+  --bg-2: #ececf4;
+  --ink: #09090b;
+  --muted: #3f3f4e;
+  --muted-2: #68687a;
+  --line: rgba(9, 9, 11, 0.1);
+  --line-strong: rgba(124, 58, 237, 0.28);
+  --accent: #7c3aed;
+  --accent-2: #6d28d9;
+  --accent-soft: #8b5cf6;
   --accent-ink: #ffffff;
-  --glass: rgba(255, 255, 255, 0.76);
-  --glass-2: rgba(255, 255, 255, 0.88);
-  --nav-bg: rgba(244, 247, 253, 0.84);
-  --footer-bg: rgba(244, 247, 253, 0.84);
-  --surface-sub: rgba(15, 23, 42, 0.05);
-  --shadow: 0 24px 60px -24px rgba(15, 23, 42, 0.18);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-2: rgba(255, 255, 255, 0.92);
+  --nav-bg: rgba(246, 246, 250, 0.86);
+  --footer-bg: rgba(246, 246, 250, 0.9);
+  --surface-sub: rgba(9, 9, 11, 0.05);
+  --shadow: 0 24px 60px -24px rgba(17, 17, 26, 0.14);
 }
 
 @theme {
-  --font-sans: "Inter", "Manrope", system-ui, -apple-system, sans-serif;
-  --font-display: "Inter", "Poppins", system-ui, sans-serif;
+  --font-sans: "Onest", system-ui, -apple-system, sans-serif;
+  --font-display: "Gabarito", "Onest", system-ui, sans-serif;
 }
 
 @layer base {
@@ -67,8 +72,8 @@ html[data-theme="light"] {
     overflow-x: hidden;
   }
   h1, h2, h3, h4, .font-display {
-    font-family: var(--font);
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
   }
 }
 
@@ -109,6 +114,26 @@ html.lenis body {
   }
 }
 
+/* Onda Marquee Wheel Animation */
+@keyframes onda-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.onda-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: onda-marquee 28s linear infinite;
+}
+
+.onda-marquee-track:hover {
+  animation-play-state: paused;
+}
+
 /* Fixed WebGL planet behind everything */
 .planet-canvas {
   position: fixed;
@@ -130,7 +155,7 @@ html.lenis body {
   z-index: 1;
 }
 
-/* Ascend Glassmorphism & Accent Utilities */
+/* Onda Glassmorphism & Violet Accent Utilities */
 .glass-surface {
   background: var(--glass);
   backdrop-filter: blur(14px);
@@ -156,8 +181,8 @@ html.lenis body {
 .hero-scrim {
   background: radial-gradient(
     125% 62% at 50% -10%,
-    rgba(4, 6, 15, 0.82) 0%,
-    rgba(4, 6, 15, 0.28) 44%,
+    rgba(5, 5, 7, 0.84) 0%,
+    rgba(5, 5, 7, 0.3) 44%,
     transparent 68%
   );
 }
@@ -165,25 +190,36 @@ html.lenis body {
 html[data-theme="light"] .hero-scrim {
   background: radial-gradient(
     125% 58% at 50% -10%,
-    rgba(232, 242, 255, 0.88) 0%,
-    rgba(232, 242, 255, 0.45) 45%,
+    rgba(246, 246, 250, 0.88) 0%,
+    rgba(246, 246, 250, 0.42) 45%,
     transparent 70%
   );
 }
 
 .text-gold-gradient,
 .text-mint-gradient {
-  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--accent) 50%, var(--accent-2) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .bg-gold-gradient,
 .bg-mint-gradient {
-  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
   color: var(--accent-ink);
-  box-shadow: 0 10px 30px -8px rgba(93, 240, 168, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 12px 32px -8px rgba(139, 92, 246, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Accent color harmonization across existing components */
+.text-\[\#5df0a8\],
+.text-\[\#FFC107\] {
+  color: var(--accent-soft) !important;
+}
+
+html[data-theme="light"] .text-\[\#5df0a8\],
+html[data-theme="light"] .text-\[\#FFC107\] {
+  color: var(--accent-2) !important;
 }
 
 /* Light-mode adaptive overrides so every page & component stays legible & premium */
@@ -207,10 +243,6 @@ html[data-theme="light"] .text-\[\#999999\] {
   color: var(--muted-2) !important;
 }
 
-html[data-theme="light"] .text-\[\#5df0a8\] {
-  color: #059669 !important;
-}
-
 html[data-theme="light"] .bg-\[\#171717\],
 html[data-theme="light"] .bg-\[\#202020\] {
   background-color: var(--glass-2) !important;
@@ -225,9 +257,9 @@ html[data-theme="light"] .border-white\/15 {
 html[data-theme="light"] input,
 html[data-theme="light"] textarea,
 html[data-theme="light"] select {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  color: #0b1224 !important;
-  border-color: rgba(15, 23, 42, 0.16) !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  color: #09090b !important;
+  border-color: rgba(9, 9, 11, 0.16) !important;
 }
 
 html[data-theme="light"] footer {
@@ -242,11 +274,11 @@ html[data-theme="light"] footer {
   background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #141c38;
+  background: #27272f;
   border-radius: 9999px;
 }
 html[data-theme="light"] ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d4d4df;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
