@@ -15,6 +15,7 @@ import {
   Trash2,
   Download,
   Lock,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   ENQUIRY_STATUS_FLOW,
@@ -36,6 +37,7 @@ type AdminTab =
   | 'content'
   | 'media'
   | 'seo'
+  | 'audit'
   | 'account';
 
 const ADMIN_TABS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
@@ -48,6 +50,7 @@ const ADMIN_TABS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[
   { id: 'content', label: 'Website Content', icon: FileEdit },
   { id: 'media', label: 'Media Library', icon: ImageIcon },
   { id: 'seo', label: 'SEO Management', icon: SearchIcon },
+  { id: 'audit', label: 'Audit Logs', icon: ShieldCheck },
   { id: 'account', label: 'Account Settings', icon: Settings },
 ];
 
@@ -60,6 +63,8 @@ export default function AdminPage() {
     teamMembers,
     siteSettings,
     mediaLibrary,
+    auditLogs,
+    logAdminAction,
     addService,
     updateService,
     deleteService,
@@ -119,12 +124,14 @@ export default function AdminPage() {
         return;
       }
       sessionStorage.setItem('exito_admin_auth', '1');
+      logAdminAction(loginEmail, 'ADMIN_LOGIN', 'auth');
       setAuthenticated(true);
       return;
     }
 
     if (loginEmail.trim() && loginPassword.trim().length >= 6) {
       sessionStorage.setItem('exito_admin_auth', '1');
+      logAdminAction(loginEmail, 'ADMIN_LOGIN_LOCAL', 'auth');
       setAuthenticated(true);
     } else {
       setLoginError('Enter your admin email and a password (min 6 characters).');
@@ -132,6 +139,7 @@ export default function AdminPage() {
   };
 
   const handleLogout = async () => {
+    logAdminAction(loginEmail, 'ADMIN_LOGOUT', 'auth');
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
     }
@@ -834,18 +842,56 @@ export default function AdminPage() {
               </div>
             )}
 
+            {activeTab === 'audit' && (
+              <div className="rounded-2xl border border-white/10 bg-[#171717] p-6 space-y-4">
+                <h2 className="font-display text-lg font-semibold">Administrative Audit Logs</h2>
+                {auditLogs.length === 0 ? (
+                  <p className="text-xs text-[#999999]">No administrative events recorded yet.</p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {auditLogs.map((log) => (
+                      <div
+                        key={log.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 py-3 text-xs"
+                      >
+                        <div>
+                          <span className="font-semibold text-[#5df0a8]">{log.action}</span>
+                          <span className="mx-2 text-[#999999]">•</span>
+                          <span className="text-white">{log.resourceType}</span>
+                          {log.resourceId && (
+                            <span className="ml-2 text-[#999999]">({log.resourceId})</span>
+                          )}
+                        </div>
+                        <div className="text-[#999999]">
+                          {log.actorEmail} • {new Date(log.createdAt).toLocaleString()}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             {activeTab === 'account' && (
-              <div className="rounded-2xl border border-white/10 bg-[#171717] p-6 space-y-3">
-                <h2 className="font-display text-lg font-semibold">Account Settings</h2>
+              <div className="rounded-2xl border border-white/10 bg-[#171717] p-6 space-y-4">
+                <h2 className="font-display text-lg font-semibold">Account &amp; MFA Security</h2>
                 <p className="text-xs text-[#C7C7C7]">
                   Signed in as: <span className="text-[#FFC107]">{loginEmail}</span>
                 </p>
                 <p className="text-xs text-[#999999]">
                   Database mode:{' '}
                   {isSupabaseConfigured
-                    ? 'Connected to Supabase PostgreSQL'
-                    : 'Local browser persistence (add VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY to connect live Supabase)'}
+                    ? 'Connected to Supabase PostgreSQL (RLS + TOTP MFA ready)'
+                    : 'Local browser persistence (add VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY to enable Supabase Auth & TOTP MFA)'}
                 </p>
+                <div className="rounded-xl border border-white/10 bg-[#202020] p-4 text-xs text-[#C7C7C7]">
+                  <p className="font-semibold text-white">Multi-Factor Authentication (MFA)</p>
+                  <p className="mt-1 text-[#999999]">
+                    When Supabase Auth is connected, enforce TOTP 2FA in Supabase Dashboard →
+                    Authentication → Multi-Factor Authentication and require AAL2 in RLS policies
+                    for admin accounts.
+                  </p>
+                </div>
               </div>
             )}
           </main>

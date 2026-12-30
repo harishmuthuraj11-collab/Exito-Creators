@@ -8,6 +8,15 @@ import type {
   TestimonialItem,
 } from '../data/siteData';
 
+export interface AuditLogItem {
+  id: string;
+  actorEmail: string;
+  action: string;
+  resourceType: string;
+  resourceId?: string;
+  createdAt: string;
+}
+
 export interface DataContextValue {
   services: ServiceItem[];
   projects: ProjectItem[];
@@ -16,6 +25,8 @@ export interface DataContextValue {
   teamMembers: TeamMember[];
   siteSettings: SiteSettings;
   mediaLibrary: string[];
+  auditLogs: AuditLogItem[];
+  logAdminAction: (actorEmail: string, action: string, resourceType: string, resourceId?: string) => void;
   addService: (service: Omit<ServiceItem, 'id'>) => void;
   updateService: (id: string, patch: Partial<ServiceItem>) => void;
   deleteService: (id: string) => void;

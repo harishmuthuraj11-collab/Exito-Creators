@@ -13,7 +13,7 @@ import {
   type TestimonialItem,
 } from '../data/siteData';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { DataContext } from './siteContext';
+import { DataContext, type AuditLogItem } from './siteContext';
 
 const STORAGE_KEYS = {
   services: 'exito_services_v1',
@@ -23,6 +23,7 @@ const STORAGE_KEYS = {
   team: 'exito_team_v1',
   settings: 'exito_settings_v1',
   media: 'exito_media_v1',
+  audit: 'exito_audit_v1',
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -56,6 +57,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [mediaLibrary, setMediaLibrary] = useState<string[]>(() =>
     readStorage(STORAGE_KEYS.media, ['/logo.jpg'])
   );
+  const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>(() =>
+    readStorage(STORAGE_KEYS.audit, [])
+  );
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.services, JSON.stringify(services));
@@ -78,6 +82,40 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.media, JSON.stringify(mediaLibrary));
   }, [mediaLibrary]);
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.audit, JSON.stringify(auditLogs));
+  }, [auditLogs]);
+
+  const logAdminAction = (
+    actorEmail: string,
+    action: string,
+    resourceType: string,
+    resourceId?: string
+  ) => {
+    const entry: AuditLogItem = {
+      id: `aud-${Date.now()}`,
+      actorEmail,
+      action,
+      resourceType,
+      resourceId,
+      createdAt: new Date().toISOString(),
+    };
+    setAuditLogs((prev) => [entry, ...prev].slice(0, 200));
+
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from('audit_logs')
+        .insert([
+          {
+            actor_email: actorEmail,
+            action,
+            resource_type: resourceType,
+            resource_id: resourceId || null,
+          },
+        ])
+        .then(() => {});
+    }
+  };
 
   const addService = (service: Omit<ServiceItem, 'id'>) => {
     const newItem: ServiceItem = { ...service, id: `svc-${Date.now()}` };
@@ -210,6 +248,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
         teamMembers,
         siteSettings,
         mediaLibrary,
+        auditLogs,
+        logAdminAction,
         addService,
         updateService,
         deleteService,

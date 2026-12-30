@@ -19,6 +19,7 @@ export default function BrandLogo({ variant = 'compact' }: BrandLogoProps) {
       <img
         src="/logo.jpg"
         alt="EXITO CREATORS Official Logo"
+        draggable={false}
         className={`${imgSize} rounded-xl object-contain bg-[#080808] ring-1 ring-white/15`}
       />
       <div className="flex flex-col">

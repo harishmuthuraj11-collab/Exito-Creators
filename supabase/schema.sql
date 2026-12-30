@@ -123,6 +123,26 @@ CREATE TRIGGER trg_site_settings_updated_at
 BEFORE UPDATE ON public.site_settings
 FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
+-- 8. IMMUTABLE AUDIT LOGS
+CREATE TABLE IF NOT EXISTS public.audit_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  actor_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  actor_email TEXT NOT NULL,
+  action TEXT NOT NULL,
+  resource_type TEXT NOT NULL,
+  resource_id TEXT,
+  details JSONB NOT NULL DEFAULT '{}'::jsonb,
+  ip_address TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON public.audit_logs(created_at DESC);
+
+-- 9. PRIVATE STORAGE BUCKET (Signed URLs only)
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('private-assets', 'private-assets', false)
+ON CONFLICT (id) DO NOTHING;
+
 -- ============================================================================
 -- ROW LEVEL SECURITY (RLS)
 -- ============================================================================
@@ -134,6 +154,7 @@ ALTER TABLE public.enquiries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.team_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 
 -- Helper function to check admin/manager role
 CREATE OR REPLACE FUNCTION public.is_admin()
@@ -166,9 +187,21 @@ CREATE POLICY "Public read site settings" ON public.site_settings
 CREATE POLICY "Public can submit enquiries" ON public.enquiries
   FOR INSERT WITH CHECK (true);
 
--- Admin-only full management policies
+-- Admin-only full management policies (users can read own profile only; no self-escalation)
+CREATE POLICY "Users read own profile or admin" ON public.profiles
+  FOR SELECT USING (auth.uid() = id OR public.is_admin());
+
 CREATE POLICY "Admins manage profiles" ON public.profiles
   FOR ALL USING (public.is_admin());
+
+CREATE POLICY "Admins read audit logs" ON public.audit_logs
+  FOR SELECT USING (public.is_admin());
+
+CREATE POLICY "Admins insert audit logs" ON public.audit_logs
+  FOR INSERT WITH CHECK (public.is_admin());
+
+CREATE POLICY "Admins manage private storage objects" ON storage.objects
+  FOR ALL USING (bucket_id = 'private-assets' AND public.is_admin());
 
 CREATE POLICY "Admins manage services" ON public.services
   FOR ALL USING (public.is_admin());
