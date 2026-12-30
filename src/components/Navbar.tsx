@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Sun, Moon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import BrandLogo from './BrandLogo';
 
@@ -14,13 +14,26 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('exito_theme');
+    return saved === 'light' ? 'light' : 'dark';
+  });
   const location = useLocation();
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('exito_theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const isActive = (path: string) =>
     path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
@@ -65,11 +78,21 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Contact CTA + Mobile Hamburger */}
-        <div className="flex items-center gap-3">
+        {/* Theme Toggle + Contact CTA + Mobile Hamburger */}
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(150,175,230,.22)] bg-[var(--surface-sub)] text-[#f3f6ff] backdrop-blur-md transition hover:border-[#5df0a8]/60 hover:text-[#5df0a8] cursor-pointer"
+          >
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+
           <Link
             to="/contact"
-            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-[rgba(150,175,230,.22)] bg-white/5 px-5 py-2 text-[14px] font-semibold text-[#f3f6ff] backdrop-blur-md transition hover:bg-white/10"
+            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-[rgba(150,175,230,.22)] bg-[var(--surface-sub)] px-5 py-2 text-[14px] font-semibold text-[#f3f6ff] backdrop-blur-md transition hover:border-[#5df0a8]/50 hover:opacity-90"
           >
             <span>Start Your Project</span>
             <ArrowUpRight className="h-4 w-4" />
@@ -78,7 +101,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex md:hidden items-center justify-center rounded-xl border border-[rgba(150,175,230,.22)] bg-[rgba(12,18,38,.75)] p-2.5 text-white cursor-pointer"
+            className="inline-flex md:hidden items-center justify-center rounded-xl border border-[rgba(150,175,230,.22)] bg-[var(--glass)] p-2.5 text-[#f3f6ff] cursor-pointer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -94,7 +117,7 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden overflow-hidden border-b border-[rgba(150,175,230,.12)] bg-[#04060f]/95 backdrop-blur-xl"
+            className="md:hidden overflow-hidden border-b border-[var(--line)] bg-[var(--nav-bg)] backdrop-blur-xl"
           >
             <nav className="flex flex-col space-y-1 px-4 py-4" aria-label="Mobile Navigation">
               {NAV_LINKS.map((link) => {
@@ -106,8 +129,8 @@ export default function Navbar() {
                     onClick={() => setMobileOpen(false)}
                     className={`rounded-xl px-4 py-3 text-sm font-medium ${
                       active
-                        ? 'bg-[rgba(16,24,48,.8)] text-[#5df0a8]'
-                        : 'text-[#9aa6c4] hover:bg-white/5'
+                        ? 'bg-[var(--glass-2)] text-[#5df0a8]'
+                        : 'text-[#9aa6c4] hover:bg-[var(--surface-sub)]'
                     }`}
                   >
                     {link.label}
