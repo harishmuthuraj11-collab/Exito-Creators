@@ -225,6 +225,29 @@ export default function PlanetCanvas() {
     finalPass.uniforms.bloomTexture.value = bloomComposer.renderTarget1.texture;
     finalPass.uniforms.torusTexture.value = torusComposer.renderTarget1.texture;
 
+    const DARK_BG = hexToVec3(CONFIG.bgColor);
+    const DARK_FLAME_A = hexToVec3(CONFIG.flameColor);
+    const DARK_FLAME_B = hexToVec3(CONFIG.flameColor2);
+    const LIGHT_BG = hexToVec3('#d9e7fa');
+    const LIGHT_FLAME_A = hexToVec3('#93c5fd');
+    const LIGHT_FLAME_B = hexToVec3('#f0f7ff');
+
+    let isLightTheme = document.documentElement.getAttribute('data-theme') === 'light';
+    const applyThemeToScene = () => {
+      isLightTheme = document.documentElement.getAttribute('data-theme') === 'light';
+      finalPass.uniforms.uBg.value.copy(isLightTheme ? LIGHT_BG : DARK_BG);
+      finalPass.uniforms.uFlameA.value.copy(isLightTheme ? LIGHT_FLAME_A : DARK_FLAME_A);
+      finalPass.uniforms.uFlameB.value.copy(isLightTheme ? LIGHT_FLAME_B : DARK_FLAME_B);
+      finalPass.uniforms.uFlameAmt.value = isLightTheme ? 0.08 : CONFIG.flameAmt;
+    };
+    applyThemeToScene();
+
+    const themeObserver = new MutationObserver(applyThemeToScene);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
     const finalComposer = new EffectComposer(renderer);
     finalComposer.addPass(new RenderPass(scene, camera));
     finalComposer.addPass(finalPass);
@@ -799,6 +822,7 @@ export default function PlanetCanvas() {
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
+      themeObserver.disconnect();
       dracoLoader.dispose();
       renderer.dispose();
     };

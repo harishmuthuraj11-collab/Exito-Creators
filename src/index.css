@@ -120,21 +120,6 @@ html.lenis body {
   pointer-events: none;
 }
 
-/* Soft daylight frosted veil in Light Mode so the 3D planet shines through while keeping text crisp */
-html[data-theme="light"] .page::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    circle at 50% 32%,
-    rgba(240, 245, 255, 0.62) 0%,
-    rgba(232, 239, 252, 0.82) 100%
-  );
-  backdrop-filter: blur(2px);
-}
-
 .page {
   position: relative;
   z-index: 1;
@@ -179,10 +164,10 @@ html[data-theme="light"] .page::before {
 
 html[data-theme="light"] .hero-scrim {
   background: radial-gradient(
-    125% 62% at 50% -10%,
-    rgba(244, 247, 253, 0.88) 0%,
-    rgba(244, 247, 253, 0.42) 48%,
-    transparent 74%
+    125% 58% at 50% -10%,
+    rgba(232, 242, 255, 0.88) 0%,
+    rgba(232, 242, 255, 0.45) 45%,
+    transparent 70%
   );
 }
 
