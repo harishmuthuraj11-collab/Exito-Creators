@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { DataProvider } from './context/DataContext';
 import { useSiteData } from './context/siteContext';
-import PlanetCanvas from './components/PlanetCanvas';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
@@ -98,8 +97,7 @@ export default function App() {
     <DataProvider>
       <BrowserRouter>
         <ScrollAndRevealManager />
-        <PlanetCanvas />
-        <div className="page flex min-h-screen flex-col text-[#f3f6ff]" id="top">
+        <div className="page flex min-h-screen flex-col" id="top">
           <Navbar />
           <div className="flex-1">
             <Routes>
