@@ -13,6 +13,7 @@ import { PrivacyPolicyPage, TermsPage } from './pages/LegalPages';
 import NotFoundPage from './pages/NotFoundPage';
 
 const AdminPage = lazy(() => import('./pages/AdminPage'));
+const CorbelDashboard = lazy(() => import('./components/ui/corbel-sales-dashboard'));
 
 function ScrollAndRevealManager() {
   const { pathname, hash } = useLocation();
@@ -97,6 +98,7 @@ export default function App() {
     <DataProvider>
       <BrowserRouter>
         <ScrollAndRevealManager />
+        <div className="cb-mesh" aria-hidden="true" />
         <div className="page flex min-h-screen flex-col" id="top">
           <Navbar />
           <div className="flex-1">
@@ -121,6 +123,20 @@ export default function App() {
               />
               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
               <Route path="/terms-and-conditions" element={<TermsPage />} />
+              <Route
+                path="/corbel-demo"
+                element={
+                  <Suspense
+                    fallback={
+                      <div className="flex min-h-screen items-center justify-center text-sm text-[var(--muted)]">
+                        Loading Corbel Dashboard...
+                      </div>
+                    }
+                  >
+                    <CorbelDashboard storeName="EXITO CREATORS" ownerName="HARISH KUMAR M" />
+                  </Suspense>
+                }
+              />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </div>

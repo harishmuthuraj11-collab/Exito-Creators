@@ -1,65 +1,124 @@
 @import "tailwindcss";
 
 :root {
-  /* Onda Design Studio — Dark Mode Tokens */
-  --bg: #0a0a0c;
-  --bg-2: #121216;
-  --ink: #ffffff;
-  --muted: #b4b4c2;
-  --muted-2: #7a7a8a;
-  --band-light-bg: #121216;
-  --band-light-ink: #ffffff;
-  --band-light-muted: #b4b4c2;
-  --card-surface: #1b1b22;
-  --card-border: rgba(255, 255, 255, 0.1);
-  --line: rgba(255, 255, 255, 0.12);
-  --line-strong: rgba(99, 56, 246, 0.45);
-  --accent: #6338f6;
-  --accent-2: #7c3aed;
-  --accent-soft: #a78bfa;
-  --accent-ink: #ffffff;
-  --glass: rgba(18, 18, 22, 0.75);
-  --glass-2: rgba(26, 26, 34, 0.88);
-  --nav-bg: rgba(10, 10, 12, 0.85);
-  --footer-bg: #0a0a0c;
-  --surface-sub: rgba(255, 255, 255, 0.06);
-  --radius: 24px;
-  --radius-lg: 32px;
+  /* Corbel — Dark Mode Tokens */
+  --cb-bg: #0c1216;
+  --cb-mesh-a: #153449;
+  --cb-mesh-b: #133c32;
+  --cb-mesh-c: #361d1c;
+  --cb-glass: rgba(255, 255, 255, 0.05);
+  --cb-glass-2: rgba(255, 255, 255, 0.085);
+  --cb-glass-3: rgba(18, 28, 34, 0.9);
+  --cb-rim: rgba(255, 255, 255, 0.14);
+  --cb-float: #1a232a;
+  --cb-surface: rgba(255, 255, 255, 0.07);
+  --cb-surface-2: rgba(255, 255, 255, 0.05);
+  --cb-well: rgba(255, 255, 255, 0.06);
+  --cb-line: rgba(255, 255, 255, 0.09);
+  --cb-line-2: rgba(255, 255, 255, 0.17);
+  --cb-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 48px -30px rgba(0, 0, 0, 0.72);
+  --cb-shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 30px -16px rgba(0, 0, 0, 0.6);
+  --cb-text: #e8eef1;
+  --cb-muted: #a7b3bb;
+  --cb-faint: #84929b;
+  --cb-primary: #79b6e3;
+  --cb-primary-2: #a9d2f1;
+  --cb-primary-ink: #bfe0f8;
+  --cb-primary-soft: rgba(121, 182, 227, 0.18);
+  --cb-pill: #e8eef1;
+  --cb-on-pill: #14202a;
+  --cb-sky: #a9d2f1;
+  --cb-mint: #a7e1ca;
+  --cb-coral: #f6b4a3;
+  --cb-lemon: #f1e08f;
+  --cb-ocean: #1f4d6a;
+
+  /* App semantic aliases mapped to Corbel */
+  --bg: var(--cb-bg);
+  --bg-2: #121a20;
+  --ink: var(--cb-text);
+  --muted: var(--cb-muted);
+  --muted-2: var(--cb-faint);
+  --band-light-bg: rgba(255, 255, 255, 0.04);
+  --band-light-ink: var(--cb-text);
+  --band-light-muted: var(--cb-muted);
+  --card-surface: var(--cb-glass-2);
+  --card-border: var(--cb-rim);
+  --line: var(--cb-line);
+  --line-strong: var(--cb-line-2);
+  --accent: var(--cb-primary);
+  --accent-2: #2a6f9a;
+  --accent-soft: var(--cb-primary-2);
+  --accent-ink: #0c1216;
+  --glass: var(--cb-glass);
+  --glass-2: var(--cb-glass-2);
+  --nav-bg: rgba(12, 18, 22, 0.72);
+  --footer-bg: #0a1014;
+  --surface-sub: var(--cb-well);
+  --radius: 22px;
+  --radius-lg: 26px;
   --maxw: 1220px;
-  --shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.65);
-  --font: 'Onest', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-display: 'Gabarito', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --shadow: var(--cb-shadow);
+  --font: 'Urbanist', 'Onest', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: 'Urbanist', 'Gabarito', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
 
 html[data-theme="light"] {
-  /* Onda Design Studio — Signature Light Mode (Crisp White + Pure Black + Violet) */
-  --bg: #ffffff;
-  --bg-2: #f4f4f7;
-  --ink: #0a0a0c;
-  --muted: #4b4b58;
-  --muted-2: #71717f;
-  --band-light-bg: #ffffff;
-  --band-light-ink: #0a0a0c;
-  --band-light-muted: #4b4b58;
-  --card-surface: #f4f4f7;
-  --card-border: rgba(10, 10, 12, 0.09);
-  --line: rgba(10, 10, 12, 0.1);
-  --line-strong: rgba(99, 56, 246, 0.35);
-  --accent: #6338f6;
-  --accent-2: #5b21b6;
-  --accent-soft: #6338f6;
+  /* Corbel — Signature Light Mode (Soft Slate + Ambient Pastel Mesh + Frosted Glass) */
+  --cb-bg: #e6ecef;
+  --cb-mesh-a: #bcd9f2;
+  --cb-mesh-b: #bfe6d6;
+  --cb-mesh-c: #f6cfc7;
+  --cb-glass: rgba(255, 255, 255, 0.5);
+  --cb-glass-2: rgba(255, 255, 255, 0.68);
+  --cb-glass-3: rgba(255, 255, 255, 0.88);
+  --cb-rim: rgba(255, 255, 255, 0.84);
+  --cb-float: #fbfcfd;
+  --cb-surface: #fbfcfd;
+  --cb-surface-2: rgba(255, 255, 255, 0.55);
+  --cb-well: rgba(20, 32, 42, 0.06);
+  --cb-line: rgba(20, 32, 42, 0.09);
+  --cb-line-2: rgba(20, 32, 42, 0.16);
+  --cb-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) inset, 0 24px 48px -30px rgba(28, 60, 82, 0.28);
+  --cb-shadow-lift: 0 1px 2px rgba(20, 32, 42, 0.05), 0 14px 30px -16px rgba(28, 60, 82, 0.28);
+  --cb-text: #14202a;
+  --cb-muted: #4c5a65;
+  --cb-faint: #5f6d78;
+  --cb-primary: #2a6f9a;
+  --cb-primary-2: #8ec3ea;
+  --cb-primary-ink: #1d5578;
+  --cb-primary-soft: #d6e8f5;
+  --cb-pill: #14202a;
+  --cb-on-pill: #f3f7f8;
+
+  /* App semantic aliases */
+  --bg: var(--cb-bg);
+  --bg-2: #eef3f5;
+  --ink: var(--cb-text);
+  --muted: var(--cb-muted);
+  --muted-2: var(--cb-faint);
+  --band-light-bg: rgba(255, 255, 255, 0.42);
+  --band-light-ink: var(--cb-text);
+  --band-light-muted: var(--cb-muted);
+  --card-surface: var(--cb-glass-2);
+  --card-border: var(--cb-rim);
+  --line: var(--cb-line);
+  --line-strong: var(--cb-line-2);
+  --accent: var(--cb-primary);
+  --accent-2: #1f4d6a;
+  --accent-soft: var(--cb-primary);
   --accent-ink: #ffffff;
-  --glass: rgba(255, 255, 255, 0.82);
-  --glass-2: rgba(244, 244, 247, 0.92);
-  --nav-bg: rgba(255, 255, 255, 0.85);
-  --footer-bg: #0a0a0c;
-  --surface-sub: rgba(10, 10, 12, 0.06);
-  --shadow: 0 20px 50px -20px rgba(10, 10, 12, 0.12);
+  --glass: var(--cb-glass);
+  --glass-2: var(--cb-glass-2);
+  --nav-bg: rgba(255, 255, 255, 0.62);
+  --footer-bg: #14202a;
+  --surface-sub: var(--cb-well);
+  --shadow: var(--cb-shadow);
 }
 
 @theme {
-  --font-sans: "Onest", system-ui, -apple-system, sans-serif;
-  --font-display: "Gabarito", "Onest", system-ui, sans-serif;
+  --font-sans: "Urbanist", "Onest", system-ui, -apple-system, sans-serif;
+  --font-display: "Urbanist", "Gabarito", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -83,7 +142,7 @@ html[data-theme="light"] {
   }
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.03em;
+    letter-spacing: -0.025em;
   }
 }
 
@@ -100,6 +159,19 @@ html.lenis body {
 }
 .lenis.lenis-stopped {
   overflow: hidden;
+}
+
+/* Corbel Ambient Mesh Gradient Backdrop */
+.cb-mesh {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(960px 620px at 8% -6%, var(--cb-mesh-a) 0%, transparent 62%),
+    radial-gradient(780px 540px at 94% 6%, var(--cb-mesh-b) 0%, transparent 62%),
+    radial-gradient(640px 520px at 78% 92%, var(--cb-mesh-c) 0%, transparent 62%);
+  transition: background 0.4s ease;
 }
 
 /* Staggered scroll-reveal */
@@ -124,7 +196,7 @@ html.lenis body {
   }
 }
 
-/* Onda Marquee Wheel Animation */
+/* Marquee Wheel Animation */
 @keyframes onda-marquee {
   0% {
     transform: translateX(0%);
@@ -149,52 +221,123 @@ html.lenis body {
   z-index: 1;
 }
 
-/* Onda Band & Surface Utilities */
+/* Corbel Frosted Glass Panes & Pastel Tiles */
+.cb-pane,
+.onda-card {
+  background: var(--cb-glass-2);
+  backdrop-filter: blur(22px) saturate(1.15);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  border: 1px solid var(--cb-rim);
+  border-radius: 22px;
+  box-shadow: var(--cb-shadow);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.cb-pane-hover:hover,
+.onda-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--cb-shadow-lift);
+}
+
+/* Solid Corbel Tiles (always dark ink #14202a on light pastel) */
+.cb-tile-sky {
+  background: var(--cb-sky);
+  color: #14202a;
+  border-radius: 20px;
+}
+.cb-tile-mint {
+  background: var(--cb-mint);
+  color: #14202a;
+  border-radius: 20px;
+}
+.cb-tile-lemon {
+  background: var(--cb-lemon);
+  color: #14202a;
+  border-radius: 20px;
+}
+.cb-tile-coral {
+  background: var(--cb-coral);
+  color: #14202a;
+  border-radius: 20px;
+}
+.cb-tile-ocean {
+  background: var(--cb-ocean);
+  color: #f3f7f8;
+  border-radius: 22px;
+}
+
+/* Corbel Pill Buttons */
+.cb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--cb-line);
+  background: var(--cb-surface);
+  color: var(--cb-text);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease;
+}
+.cb-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--cb-shadow-lift);
+}
+.cb-btn-ink {
+  background: var(--cb-pill);
+  color: var(--cb-on-pill);
+  border-color: transparent;
+}
+.cb-btn-ink:hover {
+  box-shadow: 0 14px 28px -12px rgba(20, 32, 42, 0.45);
+}
+
+/* Band Utilities harmonized with Corbel */
 .onda-band-dark {
-  background-color: #0a0a0c;
-  color: #ffffff;
+  background: rgba(12, 18, 22, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: #e8eef1;
 }
 
 .onda-band-light {
-  background-color: var(--band-light-bg);
-  color: var(--band-light-ink);
+  background: transparent;
+  color: var(--cb-text);
 }
 
 .onda-band-violet {
-  background-color: #6338f6;
-  color: #ffffff;
-}
-
-.onda-card {
-  background-color: var(--card-surface);
-  border: 1px solid var(--card-border);
-  border-radius: 26px;
+  background: var(--cb-ocean);
+  color: #f3f7f8;
 }
 
 .glass-surface {
-  background: var(--glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--line);
+  background: var(--cb-glass);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  border: 1px solid var(--cb-rim);
 }
 
 .glass-surface-strong {
-  background: var(--glass-2);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow);
+  background: var(--cb-glass-2);
+  backdrop-filter: blur(24px) saturate(1.18);
+  -webkit-backdrop-filter: blur(24px) saturate(1.18);
+  border: 1px solid var(--cb-rim);
+  box-shadow: var(--cb-shadow);
 }
 
 .text-gold-gradient,
 .text-mint-gradient {
-  color: #6338f6;
+  color: var(--cb-primary);
 }
 
 .bg-gold-gradient,
 .bg-mint-gradient {
-  background: linear-gradient(135deg, #6338f6 0%, #7c3aed 100%);
-  color: #ffffff;
+  background: var(--cb-pill);
+  color: var(--cb-on-pill);
 }
 
 /* Light-mode adaptive overrides for inner pages */
@@ -205,12 +348,14 @@ html[data-theme="light"] .text-white {
 
 html[data-theme="light"] .onda-band-dark .text-white,
 html[data-theme="light"] .onda-band-violet .text-white,
+html[data-theme="light"] .cb-tile-ocean .text-white,
 html[data-theme="light"] footer .text-white,
 html[data-theme="light"] .onda-nav-pill,
 html[data-theme="light"] .onda-nav-pill a,
+html[data-theme="light"] .cb-btn-ink,
 html[data-theme="light"] .bg-mint-gradient,
 html[data-theme="light"] .bg-gold-gradient {
-  color: #ffffff !important;
+  color: var(--cb-on-pill) !important;
 }
 
 html[data-theme="light"] .text-\[\#9aa6c4\],
@@ -225,20 +370,20 @@ html[data-theme="light"] .text-\[\#999999\] {
 
 html[data-theme="light"] .bg-\[\#171717\],
 html[data-theme="light"] .bg-\[\#202020\] {
-  background-color: var(--card-surface) !important;
+  background: var(--cb-glass-2) !important;
 }
 
 html[data-theme="light"] .border-white\/10,
 html[data-theme="light"] .border-white\/15 {
-  border-color: var(--line) !important;
+  border-color: var(--cb-line) !important;
 }
 
 html[data-theme="light"] input,
 html[data-theme="light"] textarea,
 html[data-theme="light"] select {
-  background-color: #ffffff !important;
-  color: #0a0a0c !important;
-  border-color: rgba(10, 10, 12, 0.16) !important;
+  background-color: var(--cb-surface) !important;
+  color: var(--cb-text) !important;
+  border-color: var(--cb-line-2) !important;
 }
 
 /* Custom Scrollbar */
@@ -249,12 +394,12 @@ html[data-theme="light"] select {
   background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272f;
+  background: rgba(121, 182, 227, 0.25);
   border-radius: 9999px;
 }
 html[data-theme="light"] ::-webkit-scrollbar-thumb {
-  background: #d4d4df;
+  background: rgba(20, 32, 42, 0.2);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #6338f6;
+  background: var(--cb-primary);
 }

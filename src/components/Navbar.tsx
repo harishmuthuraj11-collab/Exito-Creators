@@ -38,7 +38,7 @@ export default function Navbar() {
           to="/"
           onClick={() => setMobileOpen(false)}
           aria-label="EXITO CREATORS Home"
-          className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full bg-[#0a0a0c]/90 px-3.5 py-1.5 backdrop-blur-md border border-white/10 shadow-lg"
+          className="pointer-events-auto cb-pane inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5"
         >
           <img
             src="/logo.jpg"
@@ -46,14 +46,14 @@ export default function Navbar() {
             draggable={false}
             className="h-7 w-7 rounded-full object-contain bg-[#080808]"
           />
-          <span className="font-display text-base font-extrabold tracking-tight text-white">
-            EXITO<span className="text-[#6338f6]">.</span>
+          <span className="font-display text-base font-extrabold tracking-tight text-[var(--cb-text)]">
+            EXITO<span className="text-[var(--cb-primary)]">.</span>
           </span>
         </Link>
 
-        {/* Center: Floating Black Pill Navigation (exact Onda style) */}
+        {/* Center: Floating Corbel Frosted Pill Navigation */}
         <nav
-          className="onda-nav-pill pointer-events-auto hidden md:flex items-center gap-6 rounded-full bg-[#0a0a0c] px-7 py-2.5 border border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
+          className="pointer-events-auto cb-pane hidden md:flex items-center gap-6 rounded-full px-7 py-2.5"
           aria-label="Primary Navigation"
         >
           {NAV_LINKS.map((link) => {
@@ -62,8 +62,10 @@ export default function Navbar() {
               <Link
                 key={link.to}
                 to={link.to}
-                className={`text-[13px] font-medium transition-colors ${
-                  active ? 'text-[#a78bfa]' : 'text-white/85 hover:text-white'
+                className={`text-[13.5px] font-semibold transition-colors ${
+                  active
+                    ? 'text-[var(--cb-primary)]'
+                    : 'text-[var(--cb-muted)] hover:text-[var(--cb-text)]'
                 }`}
               >
                 {link.label}
@@ -72,30 +74,30 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Right: Theme Toggle + Violet Pill CTA */}
+        {/* Right: Theme Toggle + Corbel Ink Pill CTA */}
         <div className="pointer-events-auto flex items-center gap-2.5">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#0a0a0c]/90 border border-white/15 text-white shadow-lg backdrop-blur-md transition hover:border-[#6338f6] cursor-pointer"
+            className="cb-pane inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--cb-text)] transition hover:border-[var(--cb-primary)] cursor-pointer"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
           <Link
             to="/contact"
-            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#6338f6] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_28px_rgba(99,56,246,0.4)] transition hover:bg-[#5227e8]"
+            className="cb-btn cb-btn-ink hidden sm:inline-flex"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-white" />
+            <span className="h-1.5 w-1.5 rounded-full bg-current" />
             <span>Start a project</span>
           </Link>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex md:hidden items-center justify-center rounded-full bg-[#0a0a0c] border border-white/15 p-2.5 text-white shadow-lg cursor-pointer"
+            className="cb-pane inline-flex md:hidden items-center justify-center rounded-full p-2.5 text-[var(--cb-text)] cursor-pointer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -111,7 +113,7 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="pointer-events-auto md:hidden mx-4 mt-3 overflow-hidden rounded-3xl border border-white/15 bg-[#0a0a0c] p-4 shadow-2xl"
+            className="pointer-events-auto md:hidden mx-4 mt-3 overflow-hidden cb-pane p-4"
           >
             <nav className="flex flex-col space-y-1" aria-label="Mobile Navigation">
               {NAV_LINKS.map((link) => {
@@ -121,8 +123,10 @@ export default function Navbar() {
                     key={link.to}
                     to={link.to}
                     onClick={() => setMobileOpen(false)}
-                    className={`rounded-2xl px-4 py-3 text-sm font-medium ${
-                      active ? 'bg-white/10 text-[#a78bfa]' : 'text-white/85 hover:bg-white/5'
+                    className={`rounded-2xl px-4 py-3 text-sm font-semibold ${
+                      active
+                        ? 'bg-[var(--cb-primary-soft)] text-[var(--cb-primary)]'
+                        : 'text-[var(--cb-text)] hover:bg-[var(--cb-well)]'
                     }`}
                   >
                     {link.label}
@@ -132,9 +136,9 @@ export default function Navbar() {
               <Link
                 to="/contact"
                 onClick={() => setMobileOpen(false)}
-                className="mt-2 flex items-center justify-center gap-2 rounded-full bg-[#6338f6] px-5 py-3 text-sm font-semibold text-white"
+                className="cb-btn cb-btn-ink mt-2 w-full"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
                 Start a project
               </Link>
             </nav>

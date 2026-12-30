@@ -32,9 +32,9 @@ export default function Footer() {
   };
 
   return (
-    <footer className="onda-band-dark relative z-10 border-t border-white/10 bg-[#0a0a0c] text-white">
+    <footer className="relative z-10 border-t border-[var(--cb-line)] bg-[#14202a] text-[#f3f7f8]">
       <div className="mx-auto max-w-[1220px] px-6 pt-16 pb-10">
-        {/* Top Onda Statement + Liquid Orb */}
+        {/* Top Statement + Liquid Orb (3-tap logo opens Admin Portal) */}
         <div className="flex flex-wrap items-center gap-8 pb-16 border-b border-white/10">
           <div
             role="button"
@@ -50,12 +50,24 @@ export default function Footer() {
             aria-label="EXITO CREATORS"
           >
             <span className="font-display text-6xl font-extrabold tracking-tight text-white sm:text-8xl">
-              Bye<span className="text-[#6338f6]">.</span>
+              Bye<span className="text-[#a9d2f1]">.</span>
             </span>
             <OndaLiquidOrb size="sm" />
           </div>
 
-          <div className="ml-auto hidden sm:block">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={handleLogoTap}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleLogoTap();
+              }
+            }}
+            className="ml-auto hidden sm:block cursor-pointer select-none focus:outline-none"
+            aria-label="EXITO CREATORS Footer Logo"
+          >
             <BrandLogo variant="footer" />
           </div>
         </div>
@@ -155,7 +167,7 @@ export default function Footer() {
               </p>
               <Link
                 to="/contact"
-                className="mt-5 flex items-center justify-between rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm text-white/85 transition hover:border-[#6338f6] hover:text-white"
+                className="mt-5 flex items-center justify-between rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm text-white/85 transition hover:border-[#a9d2f1] hover:text-white"
               >
                 <span>Start a conversation</span>
                 <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20">
