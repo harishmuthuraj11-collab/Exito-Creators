@@ -143,6 +143,37 @@ INSERT INTO storage.buckets (id, name, public)
 VALUES ('private-assets', 'private-assets', false)
 ON CONFLICT (id) DO NOTHING;
 
+-- 10. SECURITY EVENTS (AI Bot & Inspection Monitoring)
+CREATE TABLE IF NOT EXISTS public.security_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  ip_address TEXT NOT NULL,
+  bot_identity TEXT NOT NULL DEFAULT 'Unknown',
+  user_agent TEXT,
+  requested_url TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  action_taken TEXT NOT NULL CHECK (action_taken IN ('allowed', 'challenged', 'blocked')),
+  risk_score INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_security_events_created ON public.security_events(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_security_events_ip ON public.security_events(ip_address);
+
+-- 11. SECURITY RULES (IP Blocklist, Bot Allowlist/Blocklist, Sensitivity Config)
+CREATE TABLE IF NOT EXISTS public.security_rules (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  rule_type TEXT NOT NULL CHECK (rule_type IN ('ip_block', 'bot_allow', 'bot_block', 'config')),
+  value TEXT NOT NULL,
+  reason TEXT DEFAULT '',
+  active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TRIGGER trg_security_rules_updated_at
+BEFORE UPDATE ON public.security_rules
+FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
 -- ============================================================================
 -- ROW LEVEL SECURITY (RLS)
 -- ============================================================================
@@ -155,6 +186,8 @@ ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.team_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.security_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.security_rules ENABLE ROW LEVEL SECURITY;
 
 -- Helper function to check admin/manager role
 CREATE OR REPLACE FUNCTION public.is_admin()
@@ -202,6 +235,12 @@ CREATE POLICY "Admins insert audit logs" ON public.audit_logs
 
 CREATE POLICY "Admins manage private storage objects" ON storage.objects
   FOR ALL USING (bucket_id = 'private-assets' AND public.is_admin());
+
+CREATE POLICY "Admins manage security events" ON public.security_events
+  FOR ALL USING (public.is_admin());
+
+CREATE POLICY "Admins manage security rules" ON public.security_rules
+  FOR ALL USING (public.is_admin());
 
 CREATE POLICY "Admins manage services" ON public.services
   FOR ALL USING (public.is_admin());

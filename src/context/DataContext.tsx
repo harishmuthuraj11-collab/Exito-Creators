@@ -13,7 +13,7 @@ import {
   type TestimonialItem,
 } from '../data/siteData';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { DataContext, type AuditLogItem } from './siteContext';
+import { DataContext, type AuditLogItem, type SecurityConfig } from './siteContext';
 
 const STORAGE_KEYS = {
   services: 'exito_services_v1',
@@ -24,6 +24,37 @@ const STORAGE_KEYS = {
   settings: 'exito_settings_v1',
   media: 'exito_media_v1',
   audit: 'exito_audit_v1',
+  security: 'exito_security_v1',
+};
+
+const DEFAULT_SECURITY_CONFIG: SecurityConfig = {
+  totalRequests: 0,
+  automatedRequests: 0,
+  blockedRequests: 0,
+  challengedRequests: 0,
+  sensitivity: 'medium',
+  rateLimitMax: 30,
+  blockedIps: [],
+  botAllowlist: ['Googlebot', 'Bingbot'],
+  botBlocklist: [
+    'GPTBot',
+    'ChatGPT-User',
+    'OAI-SearchBot',
+    'CCBot',
+    'Google-Extended',
+    'anthropic-ai',
+    'ClaudeBot',
+    'Claude-Web',
+    'Bytespider',
+    'PerplexityBot',
+    'Amazonbot',
+    'Diffbot',
+    'Omgilibot',
+    'cohere-ai',
+    'YouBot',
+    'Applebot-Extended',
+  ],
+  logs: [],
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -60,6 +91,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>(() =>
     readStorage(STORAGE_KEYS.audit, [])
   );
+  const [securityConfig, setSecurityConfig] = useState<SecurityConfig>(() =>
+    readStorage(STORAGE_KEYS.security, DEFAULT_SECURITY_CONFIG)
+  );
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.services, JSON.stringify(services));
@@ -85,6 +119,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.audit, JSON.stringify(auditLogs));
   }, [auditLogs]);
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.security, JSON.stringify(securityConfig));
+  }, [securityConfig]);
+
+  const updateSecurityConfig = (patch: Partial<SecurityConfig>) => {
+    setSecurityConfig((prev) => ({ ...prev, ...patch }));
+  };
 
   const logAdminAction = (
     actorEmail: string,
@@ -249,7 +290,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
         siteSettings,
         mediaLibrary,
         auditLogs,
+        securityConfig,
         logAdminAction,
+        updateSecurityConfig,
         addService,
         updateService,
         deleteService,

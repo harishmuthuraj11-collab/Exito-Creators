@@ -37,6 +37,7 @@ type AdminTab =
   | 'content'
   | 'media'
   | 'seo'
+  | 'security'
   | 'audit'
   | 'account';
 
@@ -50,6 +51,7 @@ const ADMIN_TABS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[
   { id: 'content', label: 'Website Content', icon: FileEdit },
   { id: 'media', label: 'Media Library', icon: ImageIcon },
   { id: 'seo', label: 'SEO Management', icon: SearchIcon },
+  { id: 'security', label: 'Security Monitor', icon: ShieldCheck },
   { id: 'audit', label: 'Audit Logs', icon: ShieldCheck },
   { id: 'account', label: 'Account Settings', icon: Settings },
 ];
@@ -64,7 +66,9 @@ export default function AdminPage() {
     siteSettings,
     mediaLibrary,
     auditLogs,
+    securityConfig,
     logAdminAction,
+    updateSecurityConfig,
     addService,
     updateService,
     deleteService,
@@ -109,6 +113,11 @@ export default function AdminPage() {
 
   // Media URL input
   const [newMedia, setNewMedia] = useState('');
+
+  // Security Monitor inputs
+  const [blockIpInput, setBlockIpInput] = useState('');
+  const [allowBotInput, setAllowBotInput] = useState('');
+  const [blockBotInput, setBlockBotInput] = useState('');
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
@@ -838,6 +847,256 @@ export default function AdminPage() {
                     onChange={(e) => updateSiteSettings({ seoDescription: e.target.value })}
                     className="mt-1 w-full rounded-xl border border-white/10 bg-[#202020] px-4 py-2.5 text-xs text-white"
                   />
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'security' && (
+              <div className="space-y-6">
+                {/* Security Metrics */}
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {[
+                    { label: 'Total Requests', value: securityConfig.totalRequests },
+                    { label: 'Detected Automated', value: securityConfig.automatedRequests },
+                    { label: 'Blocked Requests', value: securityConfig.blockedRequests },
+                    { label: 'Challenged Requests', value: securityConfig.challengedRequests },
+                  ].map((m) => (
+                    <div
+                      key={m.label}
+                      className="rounded-2xl border border-white/10 bg-[#171717] p-5"
+                    >
+                      <p className="text-xs text-[#999999]">{m.label}</p>
+                      <p className="mt-2 font-display text-3xl font-bold text-[#5df0a8]">
+                        {m.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Sensitivity & Rate Limits */}
+                <div className="rounded-2xl border border-white/10 bg-[#171717] p-6 space-y-4">
+                  <h2 className="font-display text-lg font-semibold">
+                    Bot Detection Sensitivity &amp; Rate Limits
+                  </h2>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs text-[#999999]">
+                        Detection Sensitivity
+                      </label>
+                      <select
+                        value={securityConfig.sensitivity}
+                        onChange={(e) => {
+                          const val = e.target.value as 'low' | 'medium' | 'high';
+                          updateSecurityConfig({ sensitivity: val });
+                          logAdminAction(loginEmail, 'UPDATE_BOT_SENSITIVITY', 'security', val);
+                        }}
+                        className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#202020] px-4 py-2.5 text-xs text-white"
+                      >
+                        <option value="low">Low (Permissive — Challenge only high risk)</option>
+                        <option value="medium">Medium (Balanced — Recommended)</option>
+                        <option value="high">High (Strict — Aggressive bot filtering)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs text-[#999999]">
+                        Public API Rate Limit (Requests / 15 min)
+                      </label>
+                      <input
+                        type="number"
+                        min={5}
+                        max={500}
+                        value={securityConfig.rateLimitMax}
+                        onChange={(e) => {
+                          const val = Number(e.target.value) || 30;
+                          updateSecurityConfig({ rateLimitMax: val });
+                          logAdminAction(loginEmail, 'UPDATE_RATE_LIMIT', 'security', String(val));
+                        }}
+                        className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#202020] px-4 py-2.5 text-xs text-white"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* IP Blocklist & Bot Lists */}
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <div className="rounded-2xl border border-white/10 bg-[#171717] p-6 space-y-4">
+                    <h3 className="font-display text-base font-semibold">Blocked IP Addresses</h3>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={blockIpInput}
+                        onChange={(e) => setBlockIpInput(e.target.value)}
+                        placeholder="e.g. 203.0.113.45"
+                        className="flex-1 rounded-xl border border-white/10 bg-[#202020] px-3.5 py-2 text-xs text-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!blockIpInput.trim()) return;
+                          const ip = blockIpInput.trim();
+                          if (!securityConfig.blockedIps.includes(ip)) {
+                            updateSecurityConfig({
+                              blockedIps: [ip, ...securityConfig.blockedIps],
+                            });
+                            logAdminAction(loginEmail, 'BLOCK_IP', 'security_rules', ip);
+                          }
+                          setBlockIpInput('');
+                        }}
+                        className="rounded-full bg-gold-gradient px-4 py-2 text-xs font-bold text-[#080808] cursor-pointer"
+                      >
+                        Block IP
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {securityConfig.blockedIps.length === 0 ? (
+                        <p className="text-xs text-[#999999]">No blocked IPs.</p>
+                      ) : (
+                        securityConfig.blockedIps.map((ip) => (
+                          <span
+                            key={ip}
+                            className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs text-rose-300"
+                          >
+                            {ip}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                updateSecurityConfig({
+                                  blockedIps: securityConfig.blockedIps.filter((x) => x !== ip),
+                                });
+                                logAdminAction(loginEmail, 'UNBLOCK_IP', 'security_rules', ip);
+                              }}
+                              className="hover:text-white cursor-pointer"
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-white/10 bg-[#171717] p-6 space-y-4">
+                    <h3 className="font-display text-base font-semibold">
+                      Bot Allowlist &amp; Blocklist
+                    </h3>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={allowBotInput}
+                        onChange={(e) => setAllowBotInput(e.target.value)}
+                        placeholder="Allow bot (e.g. DuckDuckBot)"
+                        className="flex-1 rounded-xl border border-white/10 bg-[#202020] px-3.5 py-2 text-xs text-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!allowBotInput.trim()) return;
+                          const bot = allowBotInput.trim();
+                          if (!securityConfig.botAllowlist.includes(bot)) {
+                            updateSecurityConfig({
+                              botAllowlist: [...securityConfig.botAllowlist, bot],
+                            });
+                            logAdminAction(loginEmail, 'ALLOW_BOT', 'security_rules', bot);
+                          }
+                          setAllowBotInput('');
+                        }}
+                        className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-[#5df0a8] cursor-pointer"
+                      >
+                        Allow
+                      </button>
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={blockBotInput}
+                        onChange={(e) => setBlockBotInput(e.target.value)}
+                        placeholder="Block AI bot (e.g. Scrapy)"
+                        className="flex-1 rounded-xl border border-white/10 bg-[#202020] px-3.5 py-2 text-xs text-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!blockBotInput.trim()) return;
+                          const bot = blockBotInput.trim();
+                          if (!securityConfig.botBlocklist.includes(bot)) {
+                            updateSecurityConfig({
+                              botBlocklist: [...securityConfig.botBlocklist, bot],
+                            });
+                            logAdminAction(loginEmail, 'BLOCK_BOT', 'security_rules', bot);
+                          }
+                          setBlockBotInput('');
+                        }}
+                        className="rounded-full border border-rose-500/35 px-4 py-2 text-xs font-semibold text-rose-300 cursor-pointer"
+                      >
+                        Block
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-[#999999]">
+                      Allowed: {securityConfig.botAllowlist.join(', ')}
+                    </p>
+                    <p className="text-[11px] text-[#999999]">
+                      Blocked AI Crawlers ({securityConfig.botBlocklist.length}):{' '}
+                      {securityConfig.botBlocklist.slice(0, 8).join(', ')}
+                      {securityConfig.botBlocklist.length > 8 ? '…' : ''}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Security Logs */}
+                <div className="rounded-2xl border border-white/10 bg-[#171717] p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-display text-base font-semibold">
+                      Recent Security Events &amp; Bot Logs
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        updateSecurityConfig({ logs: [] });
+                        logAdminAction(loginEmail, 'PRUNE_SECURITY_LOGS', 'security_events');
+                      }}
+                      className="rounded-full border border-white/15 px-3.5 py-1.5 text-xs text-[#C7C7C7] hover:text-white cursor-pointer"
+                    >
+                      Prune Logs (Privacy Retention)
+                    </button>
+                  </div>
+                  {securityConfig.logs.length === 0 ? (
+                    <p className="text-xs text-[#999999]">
+                      No suspicious automated events logged yet. Connect the backend API (`server/index.js`) or Cloudflare WAF to stream live events.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {securityConfig.logs.map((ev) => (
+                        <div
+                          key={ev.id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 py-3 text-xs"
+                        >
+                          <div>
+                            <span className="font-semibold text-white">{ev.botIdentity}</span>
+                            <span className="mx-2 text-[#999999]">•</span>
+                            <span className="text-[#C7C7C7]">{ev.ipAddress}</span>
+                            <span className="mx-2 text-[#999999]">•</span>
+                            <span className="text-[#999999]">{ev.requestedUrl}</span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
+                                ev.actionTaken === 'blocked'
+                                  ? 'bg-rose-500/20 text-rose-300'
+                                  : ev.actionTaken === 'challenged'
+                                    ? 'bg-amber-500/20 text-amber-300'
+                                    : 'bg-emerald-500/20 text-emerald-300'
+                              }`}
+                            >
+                              {ev.actionTaken}
+                            </span>
+                            <span className="text-[#999999]">
+                              {new Date(ev.createdAt).toLocaleString()}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}

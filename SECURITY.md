@@ -1,31 +1,31 @@
-# EXITO CREATORS — Security & Infrastructure Architecture
+# EXITO CREATORS — AI Bot Restriction, Security & Test Report
 
-This document outlines the defense-in-depth controls implemented for **EXITO CREATORS**. Client-side code shipped to a browser can always be inspected by a determined user; therefore, security relies on keeping secrets, authorization, rate limiting, and sensitive logic strictly server-side while keeping legitimate browser interactions (DevTools, right-click, accessibility) intact.
+## 1. Layered Architecture Overview
+EXITO CREATORS uses a defense-in-depth architecture that keeps the public website fast and shareable for human visitors while restricting unauthorized AI inspection agents, scrapers, and automated enumeration tools.
 
-## 1. Frontend Protection (`vite.config.ts`, `vercel.json`)
-- **Minification & Stripping**: Production JS and CSS are minified (`minify: 'esbuild'`, `cssMinify: true`) with `console` and `debugger` statements dropped.
-- **No Public Source Maps**: `build.sourcemap: false` prevents `.map` files from being generated or served in production.
-- **No Exposed Secrets**: Only public `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are read on the client; `SUPABASE_SERVICE_ROLE_KEY` is never referenced in `src/`.
-- **Asset Protection**: Brand media uses `draggable={false}` without breaking normal user interactions.
+### Human Visitor Experience (Zero Friction)
+- Normal desktop and mobile browsers are allowed without CAPTCHAs or warnings.
+- Right-click, keyboard shortcuts, browser DevTools, text selection, and URL sharing remain completely functional.
 
-## 2. Backend & API Protection (`server/index.js`)
-- **HTTPS Enforcement**: Rejects non-HTTPS requests when `NODE_ENV=production`.
-- **Strict CORS Allowlist**: Configurable via `ALLOWED_ORIGINS` env var; unknown origins receive `403`.
-- **Rate Limiting & Burst Abuse Detection**: Sliding-window per-IP rate limits on `/api/enquiries` and `/api/admin/*` with automatic 15-minute cooldowns on burst abuse.
-- **Authentication, RBAC & IDOR Prevention**: Every `/api/admin/*` endpoint verifies the Supabase Bearer JWT, checks `profiles.role IN ('admin', 'manager')`, and validates UUIDs before database access.
-- **Generic Error Responses**: Production error handler never leaks stack traces or internal server details.
+## 2. Cloudflare WAF & Bot Management Rules (Edge Layer)
+1. **Block AI Scrapers & Crawlers** (WAF Custom Rule):
+   - Expression: `(cf.client.bot and not cf.verified_bot_category in {"Search Engine Crawler"}) or (http.user_agent contains "GPTBot" or http.user_agent contains "CCBot" or http.user_agent contains "ClaudeBot" or http.user_agent contains "Bytespider" or http.user_agent contains "PerplexityBot")`
+   - Action: **Managed Challenge** or **Block (403)**.
+2. **Protect Admin & API Routes**:
+   - Rate Limit Rule on `/api/*`: Block/Challenge when > 30 requests per 15 minutes per IP.
+   - Zero-Trust / Cloudflare Access policy on `/admin` for authorized team emails.
+3. **Advisory Crawler Policy**: `public/robots.txt` disallows AI dataset harvesters (`GPTBot`, `CCBot`, `ClaudeBot`, `Google-Extended`, `Bytespider`, `PerplexityBot`, etc.) while allowing `Googlebot` and `Bingbot`.
 
-## 3. Database & Storage Protection (`supabase/schema.sql`)
-- **Row Level Security (RLS)**: Enabled on all 8 tables (`profiles`, `services`, `projects`, `enquiries`, `testimonials`, `team_members`, `site_settings`, `audit_logs`).
-- **Immutable Audit Logs**: `audit_logs` allows `SELECT` and `INSERT` for admins only, with no `UPDATE` or `DELETE` policies.
-- **Private Storage**: `private-assets` bucket is configured with `public = false` and admin-only RLS policies.
+## 3. Server-Side AI Bot & Inspection Guard (`server/index.js`)
+- Evaluates multi-signal behavior (verified allowlist, AI crawler signatures, headless/scraper tools, missing `Accept-Language` / `User-Agent`, and 60-second route/API enumeration bursts).
+- Risk-based enforcement:
+  - Approved search bots & normal browsers → **Allowed**
+  - Uncertain automated signals → **HTTP 429 Challenge** (`X-Security-Challenge: required`)
+  - Unauthorized AI crawlers, blocked IPs, or enumeration bursts → **HTTP 403 Forbidden** + temporary IP cooldown after repeat strikes.
+- All events are logged to `security_events` (with admin-only RLS and privacy retention pruning).
 
-## 4. Infrastructure & Cloudflare Checklist
-1. **Cloudflare DNS Proxy (Orange Cloud)**: Route `exitocreators.com` through Cloudflare with **Full (Strict)** SSL/TLS.
-2. **WAF & DDoS**: Enable Cloudflare Managed Rulesets, Bot Fight Mode, and rate-limiting rules on `/api/*` and `/admin`.
-3. **Security Headers & CSP**: Configured in `vercel.json` (`Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and `Content-Security-Policy`).
-4. **Database Backups**: Enable daily automated backups / Point-in-Time Recovery (PITR) in Supabase Project Settings.
-5. **Pre-Deployment Verification**:
-   - Confirm `dist/assets/*.map` does not exist.
-   - Verify unauthenticated requests to `/api/admin/enquiries` return `401`.
-   - Verify `npm run lint` and `npm run build` pass with 0 errors.
+## 4. Detection Limitations & Possible Bypass Methods
+- **No system can make AI inspection 100% impossible** for publicly rendered web pages:
+  - Residential-proxy headless browsers mimicking real Chrome TLS fingerprints (`JA3`/`JA4`), full `Accept-Language` headers, and human-paced mouse/scroll timing can evade heuristic bot detection.
+  - Determined visitors can always inspect publicly delivered HTML/CSS/JS in their browser.
+- Therefore, **no secrets, service-role keys, private customer data, or sensitive business logic are ever placed in the frontend**; all confidential operations remain behind server-side JWT + RBAC + Supabase Row Level Security.

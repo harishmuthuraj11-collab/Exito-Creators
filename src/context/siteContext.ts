@@ -17,6 +17,30 @@ export interface AuditLogItem {
   createdAt: string;
 }
 
+export interface SecurityEventItem {
+  id: string;
+  ipAddress: string;
+  botIdentity: string;
+  requestedUrl: string;
+  eventType: string;
+  actionTaken: 'allowed' | 'challenged' | 'blocked';
+  riskScore: number;
+  createdAt: string;
+}
+
+export interface SecurityConfig {
+  totalRequests: number;
+  automatedRequests: number;
+  blockedRequests: number;
+  challengedRequests: number;
+  sensitivity: 'low' | 'medium' | 'high';
+  rateLimitMax: number;
+  blockedIps: string[];
+  botAllowlist: string[];
+  botBlocklist: string[];
+  logs: SecurityEventItem[];
+}
+
 export interface DataContextValue {
   services: ServiceItem[];
   projects: ProjectItem[];
@@ -26,7 +50,9 @@ export interface DataContextValue {
   siteSettings: SiteSettings;
   mediaLibrary: string[];
   auditLogs: AuditLogItem[];
+  securityConfig: SecurityConfig;
   logAdminAction: (actorEmail: string, action: string, resourceType: string, resourceId?: string) => void;
+  updateSecurityConfig: (patch: Partial<SecurityConfig>) => void;
   addService: (service: Omit<ServiceItem, 'id'>) => void;
   updateService: (id: string, patch: Partial<ServiceItem>) => void;
   deleteService: (id: string) => void;
